@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feynman Diagram Builder · HEP Simulations</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-brand">
+            <div class="brand-number">02</div>
+            <div class="brand-text">
+                <div class="brand-title">Feynman Diagram Builder</div>
+                <div class="brand-sub">Interactive QFT · QED · QCD · EW · Higgs</div>
+            </div>
+        </div>
+        <nav class="header-tabs">
+            <div class="tab active">Diagram Canvas</div>
+            <div class="tab">Particle Palette</div>
+        </nav>
+        <div class="header-right">
+            <div class="order-badge" style="border:none; border-right:1px solid var(--border); height:100%; border-radius:0;">
+                <span style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink3)">Order</span>
+                <span class="order-value" id="order-display">LO</span>
+            </div>
+            <button class="hbtn" id="btn-clear">Clear</button>
+            <button class="hbtn export" id="btn-export">↓ Export PNG</button>
+        </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+        <!-- LEFT PANEL -->
+        <aside class="left-panel">
+            <div class="panel-section">
+                <div class="section-head">
+                    <span class="section-head-title">Preset Diagrams</span>
+                </div>
+                <div id="preset-list"></div>
+            </div>
+
+            <div class="panel-section" style="flex:1">
+                <div class="section-head">
+                    <span class="section-head-title">Particle Types</span>
+                </div>
+                <div class="palette-grid" id="palette-grid"></div>
+            </div>
+        </aside>
+
+        <!-- CENTER CANVAS -->
+        <section class="canvas-area">
+            <div class="toolbar">
+                <span class="toolbar-label">Tool:</span>
+                <div class="tool-group">
+                    <button class="tbtn active" id="tool-select" title="Select & Move (S)">↖</button>
+                    <button class="tbtn" id="tool-solid"  title="Fermion line (F)">—</button>
+                    <button class="tbtn" id="tool-wavy"   title="Photon / W / Z (W)">∿</button>
+                    <button class="tbtn" id="tool-curly"  title="Gluon (G)">⌇</button>
+                    <button class="tbtn" id="tool-dashed" title="Higgs / Scalar (H)">╌</button>
+                </div>
+                <div class="tool-sep"></div>
+                <div class="tool-group">
+                    <button class="tbtn" id="tool-delete" title="Delete (Del)" style="color:var(--red)">✕</button>
+                </div>
+                <div class="tool-sep"></div>
+                <span class="toolbar-label" id="toolbar-hint" style="color:var(--blue);flex:1">
+                    Click a preset to load · or click canvas nodes to connect them
+                </span>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="feynman-canvas"></canvas>
+                <div class="canvas-watermark">HEP Simulations · Sim-02</div>
+                <div class="canvas-empty-hint" id="empty-hint">
+                    <div class="hint-icon">⚛</div>
+                    <div class="hint-text">Select a preset diagram</div>
+                    <div class="hint-sub">or draw your own using the toolbar</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel">
+            <div class="info-block">
+                <div class="process-tag theory-default" id="theory-tag">–</div>
+                <div class="process-name" id="proc-name">Select a process</div>
+                <div class="process-equation" id="proc-eq">Choose a preset from the left panel</div>
+                <div class="process-desc" id="proc-desc">Click any diagram preset to load it on the canvas and see the physics details here.</div>
+            </div>
+
+            <div class="info-block">
+                <div class="s-title">Diagram Properties</div>
+                <table class="prop-table">
+                    <tr><td>Vertices</td><td id="p-verts">–</td></tr>
+                    <tr><td>Propagators</td><td id="p-props">–</td></tr>
+                    <tr><td>Loop order</td><td id="p-loops">–</td></tr>
+                    <tr><td>Coupling</td><td id="p-coupling">–</td></tr>
+                    <tr><td>α order</td><td id="p-alpha">–</td></tr>
+                </table>
+            </div>
+
+            <div class="info-block">
+                <div class="s-title">Feynman Rules</div>
+                <div id="rules-box" style="font-size:10.5px;color:var(--ink3);font-family:var(--font-serif)">
+                    Load a diagram to see applicable Feynman rules.
+                </div>
+            </div>
+
+            <div class="info-block">
+                <div class="s-title">Matrix Element  <span style="font-style:italic;font-family:var(--font-serif);font-weight:400;font-size:11px;color:var(--ink3)">iM</span></div>
+                <div class="amplitude-box" id="amplitude-box">Load a preset to see the scattering amplitude.</div>
+            </div>
+
+            <div class="info-block" style="border-bottom:none">
+                <div class="s-title">Particle Legend</div>
+                <div id="legend-box" style="display:flex;flex-direction:column;gap:6px;font-size:10px;"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <div class="status-dot"></div>
+        <span id="st-tool" class="status-item-highlight">Select</span>
+        <span class="sep">|</span>
+        <span id="st-nodes">Nodes: 0</span>
+        <span class="sep">|</span>
+        <span id="st-edges">Edges: 0</span>
+        <span class="sep">|</span>
+        <span id="st-hint" style="color:rgba(255,255,255,0.5)">Click a preset to begin</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
